@@ -1,0 +1,9 @@
+{
+  "_note": "VERIFY EVERY ENTRY BEFORE DEMO DAY and fill in phone numbers. Numbers were deliberately left blank.",
+  "items": [
+    {"name_en": "Ethiopian Women Lawyers Association (EWLA)", "name_am": "የኢትዮጵያ ሴት የሕግ ባለሙያዎች ማኅበር", "type": "legal aid", "phone": null, "verify": true},
+    {"name_en": "National women & children violence hotline", "name_am": "የሴቶችና ሕፃናት ጥቃት የስልክ መስመር", "type": "hotline", "phone": null, "verify": true},
+    {"name_en": "Federal Police - Cybercrime unit", "name_am": "የፌዴራል ፖሊስ - የሳይበር ወንጀል", "type": "police", "phone": null, "verify": true},
+    {"name_en": "Local women's association / one-stop centre (hospital)", "name_am": "የአካባቢ ሴቶች ማኅበር / አንድ ማዕከል", "type": "support", "phone": null, "verify": true}
+  ]
+}

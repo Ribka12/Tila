@@ -1,0 +1,466 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tila</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <script src="facemath.js"></script>
+  <style>
+    :root {
+      --bg: #fbf7fb;
+      --fg: #2b2130;
+      --mut: #6d6273;
+      --ac: #7b3f8c;
+      --card: #fff;
+      --bd: #e6dbe9;
+      --bad: #b3261e
+    }
+
+    @media (prefers-color-scheme:dark) {
+      :root {
+        --bg: #1d1722;
+        --fg: #f3ecf5;
+        --mut: #a89bb0;
+        --ac: #c58ad6;
+        --card: #271f2d;
+        --bd: #3a2f42;
+        --bad: #ff8a80
+      }
+    }
+
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Nyala", "Noto Sans Ethiopic", sans-serif;
+      background: var(--bg);
+      color: var(--fg)
+    }
+
+    main {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 20px 16px 40px
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 4px 0 2px
+    }
+
+    p {
+      line-height: 1.5;
+      color: var(--mut);
+      margin: 6px 0
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--bd);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 14px 0
+    }
+
+    button,
+    label.btn {
+      display: block;
+      width: 100%;
+      text-align: center;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 600;
+      background: var(--ac);
+      color: #fff;
+      cursor: pointer
+    }
+
+    button.sec,
+    label.btn.sec {
+      background: transparent;
+      color: var(--ac);
+      border: 1px solid var(--ac);
+      margin-top: 10px
+    }
+
+    button:disabled {
+      opacity: .5
+    }
+
+    input[type=file] {
+      display: none
+    }
+
+    .pick {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px
+    }
+
+    .pick button,
+    .pick label {
+      margin: 0;
+      padding: 14px 8px
+    }
+
+    .guide {
+      margin: 10px 0 2px;
+      padding: 12px 14px;
+      border: 1px solid var(--bd);
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.5
+    }
+
+    .guide b {
+      display: block;
+      color: var(--fg);
+      margin-bottom: 4px
+    }
+
+    .guide ul {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--mut)
+    }
+
+    canvas {
+      width: 100%;
+      max-width: 220px;
+      border-radius: 10px;
+      filter: blur(8px);
+      display: none;
+      margin: 10px auto
+    }
+
+    code {
+      font-size: 18px;
+      letter-spacing: 2px;
+      color: var(--ac)
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center
+    }
+
+    .lang {
+      background: none;
+      color: var(--ac);
+      width: auto;
+      padding: 4px 8px;
+      font-size: 14px
+    }
+
+    #status {
+      min-height: 22px;
+      font-size: 14px;
+      color: var(--fg)
+    }
+
+    #status.bad {
+      color: var(--bad);
+      font-weight: 600
+    }
+
+    #status.ok {
+      color: #2e8b57;
+      font-weight: 600
+    }
+
+    #cam {
+      display: none;
+      position: relative;
+      margin-top: 12px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #000
+    }
+
+    #vid {
+      display: block;
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      transform: scaleX(-1)
+    }
+
+    #oval {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: 58%;
+      aspect-ratio: 3/4;
+      transform: translate(-50%, -50%);
+      border: 3px dashed rgba(255, 255, 255, .85);
+      border-radius: 50%;
+      pointer-events: none
+    }
+
+    #camBar {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding: 12px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, .65))
+    }
+
+    #camBar button {
+      margin: 0
+    }
+
+    #camBar .sec {
+      background: rgba(0, 0, 0, .35);
+      color: #fff;
+      border-color: #fff
+    }
+  </style>
+</head>
+
+<body>
+  <main>
+    <div class="row">
+      <h1>ጥላ Tila</h1><button class="lang" id="lang">አማርኛ</button>
+    </div>
+    <p id="sub"></p>
+    <div class="card">
+      <p id="priv"></p>
+      <div class="guide"><b id="gTitle"></b>
+        <ul>
+          <li id="g1"></li>
+          <li id="g2"></li>
+          <li id="g3"></li>
+          <li id="g4"></li>
+        </ul>
+      </div>
+
+      <div class="pick">
+        <button type="button" id="camBtn"></button>
+        <label class="btn sec" for="f" id="pickUp" style="margin-top:0"></label>
+      </div>
+      <input type="file" id="f" accept="image/*">
+      <input type="file" id="fcam" accept="image/*" capture="user">
+
+      <div id="cam">
+        <video id="vid" playsinline muted autoplay></video>
+        <div id="oval"></div>
+        <div id="camBar"><button type="button" id="snap"></button><button type="button" class="sec"
+            id="camClose"></button></div>
+      </div>
+
+      <div style="text-align:center"><canvas id="prev" width="72" height="64"></canvas></div>
+      <p id="fpLabel" style="display:none"></p>
+      <p style="text-align:center"><code id="fp"></code></p>
+      <p id="status" role="status" aria-live="polite"></p>
+      <button id="send" disabled></button>
+      <button class="sec" id="close"></button>
+    </div>
+    <p id="limits"></p>
+
+    <script>
+      const S = {
+        en: {
+          sub: "Protect a private photo and your face. Everything is processed on your phone. Photos never leave it; only a short fingerprint and 128 face numbers are sent.",
+          priv: "Your photo is processed here on your device only. It is not uploaded.",
+          gTitle: "For a photo I can use:", g1: "Only YOU are visible, nobody else.", g2: "Your face is clear and looking at the camera.", g3: "Good light, no sunglasses or mask.", g4: "Add 1-2 more photos later in a different look (with / without makeup, glasses, headscarf) so I know you in any condition.",
+          live: "📷 Take a live photo", upload: "🖼 Upload a photo", snap: "Take photo", camClose: "Cancel",
+          st_hash: "Reading your photo…", st_libs: "Preparing face protection (one-time download, about 50 MB: use Wi-Fi if you can)…", st_face: "Checking your face…", st_ok: "Face found ✓ Only you are in the photo. Tap the button to protect it.",
+          e_no_face: "I couldn't find a clear face in this photo. For best protection choose another one where your face is clear and well lit, or tap the button to protect the photo without your face.",
+          e_multi: "I can see more than one face. Please take or choose another photo where only YOU are visible.",
+          e_small: "Your face is too small in this photo. Come closer or choose another photo, or tap the button to protect the photo without your face.",
+          e_load: "Face protection couldn't load (slow network?). Tap the button to protect the photo without your face, or try again later.",
+          e_img: "I couldn't read this image (HEIC?). Try a screenshot or a JPEG.",
+          send: "Protect this photo", close: "Cancel",
+          fp: "Fingerprint (cannot be turned back into the photo):",
+          limits: "Catches the same photo after resizing, compression, filters, light crops and mirroring. Does not catch heavy crops or deepfakes.", lang: "አማርኛ"
+        },
+        am: {
+          sub: "የግል ፎቶሽን እና ፊትሽን ጠብቂ። ሁሉም በስልክሽ ላይ ይሰራል። ፎቶዎች ከስልክሽ አይወጡም፤ የሚላከው አጭር አሻራ እና 128 የፊት ቁጥሮች ብቻ ነው።",
+          priv: "ፎቶሽ በስልክሽ ላይ ብቻ ነው የሚሰራው። አይጫንም።",
+          gTitle: "እኔ ልጠቀምበት የምችል ፎቶ፦", g1: "አንቺ ብቻ ትታዪበታለሽ፤ ሌላ ሰው የለም።", g2: "ፊትሽ ግልጽ ነው እና ካሜራውን ይመለከታል።", g3: "ጥሩ ብርሃን፣ መነጽር ወይም ማስክ የሌለበት።", g4: "በማንኛውም ሁኔታ እንዳውቅሽ፣ በኋላ በሌላ መልክ (ከሜካፕ ጋር / ያለ ሜካፕ፣ መነጽር፣ ሻርፕ) 1-2 ተጨማሪ ፎቶዎች ጨምሪ።",
+          live: "📷 ቀጥታ ፎቶ አንሺ", upload: "🖼 ፎቶ ጫኚ", snap: "ፎቶ አንሺ", camClose: "ተው",
+          st_hash: "ፎቶሽን እያነበብኩ ነው…", st_libs: "የፊት ጥበቃን እያዘጋጀሁ ነው (የአንድ ጊዜ ማውረድ፣ ወደ 50 MB፤ ከተቻለ ዋይፋይ ተጠቀሚ)…", st_face: "ፊትሽን እያየሁ ነው…", st_ok: "ፊት ተገኝቷል ✓ በፎቶው ውስጥ አንቺ ብቻ ነሽ። ለመጠበቅ ቁልፉን ንኪ።",
+          e_no_face: "በዚህ ፎቶ ውስጥ ግልጽ ፊት ማግኘት አልቻልኩም። ፊትሽ ግልጽ እና ብርሃኑ ጥሩ የሆነበትን ሌላ ፎቶ አንሺ ወይም ምረጪ፣ ወይም ያለ ፊትሽ ለመጠበቅ ቁልፉን ንኪ።",
+          e_multi: "ከአንድ በላይ ፊት አይቻለሁ። እባክሽ አንቺ ብቻ የምትታዪበትን ሌላ ፎቶ አንሺ ወይም ምረጪ።",
+          e_small: "ፊትሽ በዚህ ፎቶ ውስጥ በጣም ትንሽ ነው። ቅረቢ ወይም ሌላ ፎቶ ምረጪ፣ ወይም ያለ ፊትሽ ለመጠበቅ ቁልፉን ንኪ።",
+          e_load: "የፊት ጥበቃ መጫን አልቻለም (ኔትወርክ ቀርፋፋ ነው?)። ፎቶው ያለ ፊትሽ እንዲጠበቅ ቁልፉን ንኪ፣ ወይም በኋላ እንደገና ሞክሪ።",
+          e_img: "ይህን ምስል ማንበብ አልቻልኩም (HEIC?)። ስክሪንሾት ወይም JPEG ሞክሪ።",
+          send: "ይህን ፎቶ ጠብቂ", close: "ተው",
+          fp: "አሻራ (ወደ ፎቶ ሊመለስ አይችልም)፦",
+          limits: "መጠን፣ ጭመቃ፣ ፊልተር፣ ቀላል መቁረጥ እና መገልበጥ ከተደረገ በኋላ ተመሳሳይ ፎቶን ይይዛል። ከባድ መቁረጥን እና ዲፕፌክን አይይዝም።", lang: "English"
+        }
+      };
+      let lang = (Telegram.WebApp.initDataUnsafe?.user?.language_code === 'am') ? 'am' : 'en';
+      const $ = id => document.getElementById(id);
+      let statusKey = '', statusCls = '';
+      function setStatus(key, cls) { statusKey = key || ''; statusCls = cls || ''; renderStatus() }
+      function renderStatus() { const el = $('status'); el.textContent = statusKey ? S[lang][statusKey] : ''; el.className = statusCls }
+      function render() {
+        const t = S[lang];
+        for (const id of ['sub', 'priv', 'gTitle', 'g1', 'g2', 'g3', 'g4', 'send', 'close', 'limits', 'lang', 'snap', 'camClose']) $(id).textContent = t[id];
+        $('fpLabel').textContent = t.fp;
+        $('camBtn').textContent = t.live; $('pickUp').textContent = t.upload;
+        document.documentElement.lang = lang; renderStatus();
+      }
+      $('lang').onclick = () => { lang = lang === 'en' ? 'am' : 'en'; render() };
+
+      /* ---- dHash: MUST match core/hashing.py (72x64 box-resize -> 8x9 integer block sums) ---- */
+      const W = 72, H = 64;
+      function dhashFromPixels(rgba) {            // rgba: Uint8ClampedArray length W*H*4
+        const sums = [];                             // 8 rows x 9 cols
+        for (let r = 0; r < 8; r++) { sums.push(new Array(9).fill(0)); }
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const i = (y * W + x) * 4;
+            const g = 299 * rgba[i] + 587 * rgba[i + 1] + 114 * rgba[i + 2];
+            sums[y >> 3][(x / 8) | 0] += g;
+          }
+        }
+        let v = 0n;
+        for (let r = 0; r < 8; r++)for (let c = 0; c < 8; c++) { v = (v << 1n) | (sums[r][c + 1] > sums[r][c] ? 1n : 0n); }
+        return v.toString(16).padStart(16, '0');
+      }
+      async function hashFile(file) {
+        const bmp = await createImageBitmap(file);
+        let cw = bmp.width, ch = bmp.height, src = bmp;
+        // step down by halves for a cleaner box-like average than a single big jump
+        while (cw / 2 >= W * 2 && ch / 2 >= H * 2) {
+          const c = document.createElement('canvas'); c.width = Math.floor(cw / 2); c.height = Math.floor(ch / 2);
+          const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height);
+          x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, c.width, c.height);
+          src = c; cw = c.width; ch = c.height;
+        }
+        const c = $('prev'); c.width = W; c.height = H;
+        const x = c.getContext('2d', { willReadFrequently: true });
+        x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.imageSmoothingQuality = 'high'; x.drawImage(src, 0, 0, W, H);
+        return dhashFromPixels(x.getImageData(0, 0, W, H).data);
+      }
+
+
+      let current = null, currentFace = null, currentSrc = 'upload', busy = false, faceLibs = null, stream = null;
+      const MP = "0.10.14", ORT = "1.18.0", CDN = "https://cdn.jsdelivr.net/npm/";
+      const SFACE_LOCAL = "models/face_recognition_sface_2021dec.onnx";
+      const SFACE_REMOTE = "https://huggingface.co/opencv/face_recognition_sface/resolve/main/face_recognition_sface_2021dec.onnx";
+      class FaceErr extends Error { constructor(code) { super(code); this.code = code } }
+      let whyFailed = '';   // which step failed (shown under the error so we can see the real cause)
+      if (typeof window.dbg !== 'function') { window.dbg = function () { }; }   // some MediaPipe builds call a global dbg(); make sure it exists
+
+      async function fetchModel() {
+        for (const url of [SFACE_LOCAL, SFACE_REMOTE]) {
+          try { const r = await fetch(url); if (!r.ok) continue; const b = await r.arrayBuffer(); if (b.byteLength > 30e6) return b; } catch (e) { }
+        }
+        throw new FaceErr('load');
+      }
+      async function loadFaceLibs() {
+        if (faceLibs) return faceLibs;
+        let stage = '1 mediapipe script (jsdelivr)';
+        try {
+          const vision = await import(CDN + "@mediapipe/tasks-vision@" + MP + "/vision_bundle.mjs");
+          stage = '2 mediapipe wasm (jsdelivr)';
+          const fileset = await vision.FilesetResolver.forVisionTasks(CDN + "@mediapipe/tasks-vision@" + MP + "/wasm");
+          stage = '3 face_landmarker.task (googleapis)';
+          const landmarker = await vision.FaceLandmarker.createFromOptions(fileset, { baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task" }, runningMode: "IMAGE", numFaces: 3 });
+          stage = '4 onnxruntime script (jsdelivr)';
+          const ort = await import(CDN + "onnxruntime-web@" + ORT + "/dist/ort.min.mjs");
+          ort.env.wasm.wasmPaths = CDN + "onnxruntime-web@" + ORT + "/dist/"; ort.env.wasm.numThreads = 1;
+          stage = '5 SFace model file (your site /models, then huggingface)';
+          const model = await fetchModel();
+          stage = '6 onnxruntime start';
+          const session = await ort.InferenceSession.create(model, { executionProviders: ['wasm'] });
+          faceLibs = { landmarker, ort, session };
+          return faceLibs;
+        } catch (e) { console.error(e); whyFailed = 'step ' + stage + ' -> ' + (e && e.message ? e.message : e); throw (e instanceof FaceErr ? e : new FaceErr('load')); }
+      }
+
+      async function faceTemplate(file) {
+        setStatus('st_libs');
+        const L = await loadFaceLibs(); setStatus('st_face');
+        let bmp; try { bmp = await createImageBitmap(file); } catch (e) { throw new FaceErr('img'); }
+        const sc = Math.min(1, 1280 / Math.max(bmp.width, bmp.height));
+        const w = Math.round(bmp.width * sc), h = Math.round(bmp.height * sc);
+        const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+        const cx = cv.getContext('2d', { willReadFrequently: true }); cx.fillStyle = '#fff'; cx.fillRect(0, 0, w, h); cx.drawImage(bmp, 0, 0, w, h);
+        const res = L.landmarker.detect(cv); const faces = res.faceLandmarks || [];
+        if (faces.length === 0) throw new FaceErr('no_face');
+        if (faces.length > 1) throw new FaceErr('multi');
+        const pts = pick5(faces[0], w, h);
+        if (Math.hypot(pts[1][0] - pts[0][0], pts[1][1] - pts[0][1]) < 35) throw new FaceErr('small');
+        const input = alignCrop(cx.getImageData(0, 0, w, h).data, w, h, pts, 112);
+        const out = await L.session.run({ [L.session.inputNames[0]]: new L.ort.Tensor('float32', input, [1, 3, 112, 112]) });
+        const feat = Float32Array.from(out[L.session.outputNames[0]].data);
+        if (feat.length !== 128) throw new FaceErr('load');
+        return floatsToBase64(feat);
+      }
+
+      function resetPhoto() {
+        current = null; currentFace = null;
+        $('prev').style.display = 'none'; $('fpLabel').style.display = 'none'; $('fp').textContent = '';
+        $('send').disabled = true;
+      }
+
+      /* A photo has been taken or chosen (src = 'live' | 'upload'): fingerprint it, then check the face straight away. */
+      async function handleFile(file, src) {
+        if (!file || busy) return; busy = true; resetPhoto(); currentSrc = src; setStatus('st_hash');
+        try { current = await hashFile(file); }
+        catch (err) { resetPhoto(); setStatus('e_img', 'bad'); busy = false; return; }
+        $('prev').style.display = 'block'; $('fpLabel').style.display = 'block'; $('fp').textContent = current;
+        try {
+          currentFace = await faceTemplate(file);
+          setStatus('st_ok', 'ok'); $('send').disabled = false;
+        } catch (err) {
+          const k = { no_face: 'e_no_face', multi: 'e_multi', small: 'e_small', img: 'e_img' }[err.code] || 'e_load';
+          if (!whyFailed && k === 'e_load') whyFailed = 'face check -> ' + (err && err.message ? err.message : err);
+          currentFace = null; setStatus(k, 'bad');
+          if (k === 'e_load' && whyFailed) $('status').textContent += '  [' + whyFailed + ']';
+          if (err.code === 'multi' || err.code === 'img') { resetPhoto(); }          // more than one face: she must choose another photo
+          else { $('send').disabled = false; }                                  // no clear face / can't load: the one button still protects the photo (without a face)
+        }
+        busy = false;
+      }
+      $('f').onchange = e => { const f = e.target.files[0]; e.target.value = ''; handleFile(f, 'upload'); };     // the file is never uploaded
+      $('fcam').onchange = e => { const f = e.target.files[0]; e.target.value = ''; handleFile(f, 'live'); };     // phone's own camera app (fallback)
+
+      /* live camera preview inside the Mini App; falls back to the phone's camera app if the browser refuses */
+      async function openCam() {
+        if (busy) return;
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { $('fcam').click(); return; }
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 1280 } }, audio: false });
+          $('vid').srcObject = stream; $('cam').style.display = 'block'; await $('vid').play();
+        } catch (e) { closeCam(); $('fcam').click(); }
+      }
+      function closeCam() { if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; } $('vid').srcObject = null; $('cam').style.display = 'none'; }
+      $('camBtn').onclick = openCam; $('camClose').onclick = closeCam;
+      $('snap').onclick = () => {
+        const v = $('vid'); if (!v.videoWidth) return;
+        const c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0);                                   // un-mirrored, as the world sees her
+        c.toBlob(b => { closeCam(); if (b) handleFile(new File([b], 'live.jpg', { type: 'image/jpeg' }), 'live'); }, 'image/jpeg', 0.92);
+      };
+
+      $('send').onclick = () => {
+        if (!current) return;
+        const payload = { v: 3, h: current, src: currentSrc }; if (currentFace) payload.f = currentFace;
+        if (Telegram.WebApp.platform === 'unknown') { $('status').textContent = 'DEBUG (not inside Telegram): ' + JSON.stringify(payload).slice(0, 200) + '…'; console.log(payload); return; }
+        Telegram.WebApp.sendData(JSON.stringify(payload));
+      };
+      $('close').onclick = () => { closeCam(); Telegram.WebApp.close(); };
+      Telegram.WebApp.ready(); Telegram.WebApp.expand(); render();
+      if (typeof module !== 'undefined') module.exports = { dhashFromPixels };
+    </script>
+  </main>
+</body>
+
+</html>

@@ -1,0 +1,6 @@
+.env
+*.db
+__pycache__/
+models/*.onnx
+webapp/models/*.onnx
+core/lexicon_custom.json

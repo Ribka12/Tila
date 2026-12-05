@@ -1,0 +1,15 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tila - report</title>
+<style>:root{--bg:#fbf7fb;--fg:#2b2130;--ac:#7b3f8c;--bd:#e6dbe9}@media (prefers-color-scheme:dark){:root{--bg:#1d1722;--fg:#f3ecf5;--ac:#c58ad6;--bd:#3a2f42}}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,"Nyala","Noto Sans Ethiopic",sans-serif}main{max-width:520px;margin:0 auto;padding:20px 16px}
+pre{white-space:pre-wrap;border:1px solid var(--bd);border-radius:12px;padding:12px;font:inherit}button,a.b{display:block;text-align:center;width:100%;margin:10px 0;padding:14px;border:0;border-radius:12px;background:var(--ac);color:#fff;font-size:16px;font-weight:600;text-decoration:none;box-sizing:border-box}
+button.s{background:none;color:var(--ac);border:1px solid var(--ac)}</style></head>
+<body><main><h2>📨 Your report</h2><p id="to"></p><pre id="body"></pre>
+<a class="b" id="mail" href="#">✉️ Open in my email app</a><button class="s" id="copy">Copy text</button><p id="msg"></p></main>
+<script>
+let d={t:"",s:"",b:""};
+try{const j=location.hash.slice(1).replace(/-/g,"+").replace(/_/g,"/");d=JSON.parse(decodeURIComponent(escape(atob(j+"=".repeat((4-j.length%4)%4)))));}catch(e){document.getElementById("msg").textContent="Could not read the report.";}
+document.getElementById("to").textContent="To: "+d.t+"\nSubject: "+d.s;document.getElementById("body").textContent=d.b;
+document.getElementById("mail").href="mailto:"+d.t+"?subject="+encodeURIComponent(d.s)+"&body="+encodeURIComponent(d.b);
+document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText("To: "+d.t+"\nSubject: "+d.s+"\n\n"+d.b);document.getElementById("msg").textContent="Copied ✓";}catch(e){document.getElementById("msg").textContent="Select the text above and copy it.";}};
+</script></body></html>

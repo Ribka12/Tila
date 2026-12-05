@@ -1,0 +1,12 @@
+python-telegram-bot>=21.0
+Pillow
+numpy
+reportlab
+python-dotenv
+opencv-python-headless
+requests
+beautifulsoup4
+# explicit-photo detector (ON by default when installed; AGPL-3.0 licence - check it suits your project)
+nudenet
+# user-account scanner for PRIVATE channels and deep history of public ones (optional, see README)
+telethon
